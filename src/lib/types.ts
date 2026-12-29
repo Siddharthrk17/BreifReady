@@ -295,7 +295,7 @@ export interface Contradiction {
 export interface MockupImageResult {
   dataUrl: string;
   mimeType: string;
-  engine: "gemini-image" | "structured-svg";
+  engine: "quiver-svg" | "gemini-image" | "structured-svg";
   model: string;
   viewport: "desktop" | "mobile";
   note: string;

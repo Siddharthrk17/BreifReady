@@ -817,8 +817,9 @@ export function SampleOutputTab({
             </h2>
             <p className="mt-0.5 mb-0 text-xs text-[var(--ink-secondary)]">
               Generates a visual picture of how the requested layout looks
-              (uses Nano Banana raster images when image quota is enabled, or
-              renders a crisp structured SVG/PNG mockup on free tier).
+              (uses QuiverAI text-to-SVG when configured, Gemini Nano Banana
+              raster images when image quota is enabled, or renders a crisp
+              structured SVG/PNG mockup on free tier).
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -867,7 +868,9 @@ export function SampleOutputTab({
           <div className="flex flex-col gap-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ink-secondary)]">
               <span className="rounded-full border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-2.5 py-0.5 font-medium text-[var(--ink-primary)]">
-                {mockupImage.engine === "gemini-image"
+                {mockupImage.engine === "quiver-svg"
+                  ? `QuiverAI SVG (${mockupImage.model})`
+                  : mockupImage.engine === "gemini-image"
                   ? `AI raster image (${mockupImage.model})`
                   : `Vector layout mockup (${mockupImage.model})`}
                 {" · "}

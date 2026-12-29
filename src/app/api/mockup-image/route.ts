@@ -29,7 +29,133 @@ const mockupImageInputSchema = z.object({
   outputLanguage: z.string().max(16).optional(),
 });
 
+const QUIVER_API_URL = "https://api.quiver.ai/v1/svgs/generations";
+const DEFAULT_QUIVER_MODEL = "arrow-2.5";
+
 let rasterBlockedUntil = 0;
+
+interface QuiverImageAttempt {
+  result: {
+    dataUrl: string;
+    mimeType: string;
+    model: string;
+    isSandbox: boolean;
+  } | null;
+  error: {
+    message: string;
+    code: string;
+    status: number;
+  } | null;
+}
+
+interface QuiverSvgResponse {
+  data?: Array<{
+    svg?: unknown;
+    mime_type?: unknown;
+  }>;
+  message?: unknown;
+  error?: { message?: unknown } | string;
+}
+
+async function tryQuiverSvgImage(params: {
+  prompt: string;
+  instructions: string;
+}): Promise<QuiverImageAttempt> {
+  const apiKey = process.env.QUIVER_API_KEY?.trim();
+  if (!apiKey) {
+    return { result: null, error: null };
+  }
+
+  const model = process.env.QUIVER_MODEL?.trim() || DEFAULT_QUIVER_MODEL;
+
+  try {
+    const response = await fetch(QUIVER_API_URL, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model,
+        prompt: params.prompt,
+        instructions: params.instructions,
+        n: 1,
+        stream: false,
+      }),
+      signal: AbortSignal.timeout(45_000),
+    });
+
+    let payload: QuiverSvgResponse | null = null;
+    try {
+      payload = (await response.json()) as QuiverSvgResponse;
+    } catch {
+      payload = null;
+    }
+
+    if (!response.ok) {
+      const apiMsg =
+        (typeof payload?.message === "string" && payload.message) ||
+        (typeof payload?.error === "string" && payload.error) ||
+        (typeof payload?.error === "object" &&
+          payload?.error !== null &&
+          typeof payload.error.message === "string" &&
+          payload.error.message) ||
+        `QuiverAI returned HTTP ${response.status}.`;
+      return {
+        result: null,
+        error: {
+          message: apiMsg,
+          code: response.status === 401 || response.status === 403 ? "AUTH_ERROR" : "QUIVER_ERROR",
+          status: response.status >= 400 && response.status < 600 ? response.status : 502,
+        },
+      };
+    }
+
+    const first = payload?.data?.[0];
+    const svg = typeof first?.svg === "string" ? first.svg.trim() : "";
+    if (!svg || !/<svg[\s>]/i.test(svg)) {
+      return {
+        result: null,
+        error: {
+          message: "QuiverAI returned an empty or invalid SVG payload.",
+          code: "INVALID_MODEL_OUTPUT",
+          status: 502,
+        },
+      };
+    }
+
+    const mimeType =
+      typeof first?.mime_type === "string" && first.mime_type === "image/svg+xml"
+        ? first.mime_type
+        : "image/svg+xml";
+    const base64 = Buffer.from(svg, "utf8").toString("base64");
+    const isSandbox =
+      apiKey.startsWith("sk_test_") || svg.includes('data-quiverai-sandbox="true"');
+
+    return {
+      result: {
+        dataUrl: `data:${mimeType};base64,${base64}`,
+        mimeType,
+        model,
+        isSandbox,
+      },
+      error: null,
+    };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : "Could not reach QuiverAI.";
+    const isTimeout = msg.toLowerCase().includes("timeout") || msg.toLowerCase().includes("aborted");
+    return {
+      result: null,
+      error: {
+        message: isTimeout
+          ? "QuiverAI took too long to respond. Please try again."
+          : `Could not reach QuiverAI: ${msg}`,
+        code: isTimeout ? "TIMEOUT" : "PROVIDER_ERROR",
+        status: isTimeout ? 504 : 502,
+      },
+    };
+  }
+}
 
 async function tryGeminiRasterImage(params: {
   prompt: string;
@@ -120,7 +246,52 @@ export async function POST(request: Request) {
     wrapUntrustedData("client_brief_summary", briefSummary || sources[0]!.text.slice(0, 1200)),
   ].join("\n");
 
-  // 1) Try native Gemini raster image generation (Nano Banana) when key has image quota
+  const quiverPrompt = [
+    `Clean, flat ${viewport === "mobile" ? "mobile phone" : "desktop browser"} website homepage layout mockup matching this project summary:`,
+    (briefSummary || sources[0]!.text).replace(/\s+/g, " ").trim().slice(0, 900),
+  ].join(" ");
+
+  const quiverInstructions = [
+    `Design a crisp ${viewport === "mobile" ? "portrait mobile" : "wide desktop"} website UI mockup SVG with header navigation, hero section, structured feature/product cards, and footer.`,
+    "Use clean editorial typography, balanced spacing, and neutral-modern styling. No watermarks.",
+    langDirective,
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  // 1) Try QuiverAI text-to-SVG generation when QUIVER_API_KEY is configured
+  const quiver = await tryQuiverSvgImage({
+    prompt: quiverPrompt,
+    instructions: quiverInstructions,
+  });
+  if (quiver.result) {
+    return NextResponse.json({
+      image: {
+        dataUrl: quiver.result.dataUrl,
+        mimeType: quiver.result.mimeType,
+        engine: "quiver-svg" as const,
+        model: quiver.result.model,
+        viewport,
+        note: quiver.result.isSandbox
+          ? `Returned by QuiverAI (${quiver.result.model}) in sandbox mode because a sk_test_ API key is configured. Replace QUIVER_API_KEY with a live key for real AI-designed SVGs.`
+          : `Generated as a vector layout mockup by QuiverAI (${quiver.result.model}). For discussion only.`,
+        generatedAt: new Date().toISOString(),
+      },
+    });
+  }
+
+  // If QuiverAI failed and no Gemini key is available for fallback, surface the QuiverAI error clearly
+  const hasGeminiKey = Boolean(
+    process.env.GEMINI_API_KEY?.trim() || process.env.GOOGLE_API_KEY?.trim()
+  );
+  if (quiver.error && !hasGeminiKey) {
+    return NextResponse.json(
+      { error: quiver.error.message, code: quiver.error.code },
+      { status: quiver.error.status }
+    );
+  }
+
+  // 2) Try native Gemini raster image generation (Nano Banana) when key has image quota
   const raster = await tryGeminiRasterImage({ prompt: rasterPrompt, viewport });
   if (raster) {
     return NextResponse.json({
@@ -138,7 +309,7 @@ export async function POST(request: Request) {
     });
   }
 
-  // 2) Free-tier fallback: generate structured visual JSON via gemini-3.5-flash-lite
+  // 3) Free-tier fallback: generate structured visual JSON via gemini-3.5-flash-lite
   //    and deterministically render a crisp browser-framed SVG image in TypeScript.
   try {
     const srcBlocks = sources
