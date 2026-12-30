@@ -787,7 +787,7 @@ export function SampleOutputTab({
             type="button"
             disabled={isLoading}
             onClick={onGenerate}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[var(--accent)] bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[var(--accent-hover)] disabled:opacity-60"
+            className="btn-primary inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium disabled:opacity-60"
           >
             {isLoading ? (
               <Loader2 aria-hidden="true" className="size-3.5 animate-spin" />
@@ -804,7 +804,7 @@ export function SampleOutputTab({
       {/* AI-generated layout mockup image section */}
       <section
         aria-labelledby="ai-layout-image-heading"
-        className="flex flex-col gap-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-4"
+        className="card-surface flex flex-col gap-3 rounded-2xl p-4 sm:p-5"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -812,7 +812,7 @@ export function SampleOutputTab({
               id="ai-layout-image-heading"
               className="m-0 flex items-center gap-2 text-sm font-semibold text-[var(--ink-primary)]"
             >
-              <ImagePlus aria-hidden="true" className="size-4 text-[var(--accent)]" />
+              <ImagePlus aria-hidden="true" className="size-4 text-[var(--accent-indigo)]" />
               <span>AI visual website layout image</span>
             </h2>
             <p className="mt-0.5 mb-0 text-xs text-[var(--ink-secondary)]">
@@ -827,7 +827,7 @@ export function SampleOutputTab({
               type="button"
               disabled={isGeneratingImage}
               onClick={() => onGenerateImage("desktop")}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[var(--accent)] bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[var(--accent-hover)] disabled:opacity-60"
+              className="btn-primary inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium disabled:opacity-60"
             >
               {isGeneratingImage ? (
                 <Loader2 aria-hidden="true" className="size-3.5 animate-spin" />
@@ -990,7 +990,7 @@ export function SampleOutputTab({
 
       {!isLoading && !sampleOutput && !error && (
         <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] px-6 py-10 text-center">
-          <Sparkles aria-hidden="true" className="size-6 text-[var(--accent)]" />
+          <Sparkles aria-hidden="true" className="size-6 text-[var(--accent-indigo)]" />
           <p className="m-0 text-sm font-semibold text-[var(--ink-primary)]">
             Generate a concrete sample of what the client asked for
           </p>
@@ -1002,7 +1002,7 @@ export function SampleOutputTab({
           <button
             type="button"
             onClick={onGenerate}
-            className="rounded-md border border-[var(--accent)] bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-hover)]"
+            className="btn-primary rounded-lg px-4 py-2 text-xs font-medium"
           >
             Generate sample output
           </button>

@@ -58,7 +58,7 @@ export function PreviewTab({
     <div className="flex flex-col gap-4">
       <div
         role="note"
-        className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-solid border-neutral-800 bg-neutral-100 px-4 py-3 text-neutral-900"
+        className="card-surface flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-3 text-[var(--ink-primary)]"
       >
         <div className="flex items-center gap-2 text-xs font-semibold sm:text-sm">
           <LayoutTemplate aria-hidden="true" className="size-4 shrink-0" />
@@ -69,7 +69,7 @@ export function PreviewTab({
           <div
             role="group"
             aria-label="Preview viewport size"
-            className="inline-flex rounded-md border border-neutral-400 bg-white p-0.5"
+            className="inline-flex rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] p-0.5"
           >
             <button
               type="button"
@@ -103,7 +103,7 @@ export function PreviewTab({
             type="button"
             disabled={isLoading}
             onClick={onGenerate}
-            className="inline-flex items-center gap-1.5 rounded-md border border-neutral-700 bg-white px-3 py-1.5 text-xs font-semibold text-neutral-900 hover:bg-neutral-200 disabled:opacity-60"
+            className="btn-secondary inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium disabled:opacity-60"
           >
             {isLoading ? (
               <Loader2 aria-hidden="true" className="size-3.5 animate-spin" />
@@ -174,7 +174,7 @@ export function PreviewTab({
           <button
             type="button"
             onClick={onGenerate}
-            className="rounded-md border border-neutral-900 bg-neutral-900 px-4 py-2 text-xs font-semibold text-white hover:opacity-90"
+            className="btn-primary rounded-lg px-4 py-2 text-xs font-medium"
           >
             Generate draft preview
           </button>
@@ -242,7 +242,7 @@ export function PreviewTab({
 
           <div className="flex justify-center rounded-xl border border-neutral-300 bg-neutral-200/70 p-3 sm:p-5">
             <div
-              className={`wireframe-frame w-full rounded-lg border border-neutral-400 bg-white p-3 shadow-sm transition-all sm:p-4 ${
+              className={`wireframe-frame w-full rounded-xl border border-neutral-300 bg-white p-3 shadow-xs transition-[max-width] duration-200 sm:p-4 ${
                 viewport === "mobile" ? "max-w-[375px]" : "max-w-full"
               }`}
             >

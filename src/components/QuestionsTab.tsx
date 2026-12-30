@@ -37,7 +37,7 @@ export function QuestionsTab({
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-subtle)]/75 px-4 py-3">
         <p className="m-0 text-xs text-[var(--ink-secondary)]">
           <strong className="text-[var(--ink-primary)]">
             {openCount} open
@@ -49,7 +49,7 @@ export function QuestionsTab({
           <button
             type="button"
             onClick={onAddQuestion}
-            className="inline-flex items-center gap-1 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-sm font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]"
+            className="btn-secondary inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm font-medium"
           >
             <Plus aria-hidden="true" className="size-4" />
             <span>Add question</span>
@@ -74,8 +74,8 @@ export function QuestionsTab({
             return (
               <li
                 key={q.id}
-                className={`rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-4 ${
-                  q.resolved ? "opacity-70" : ""
+                className={`card-interactive rounded-xl p-4 ${
+                  q.resolved ? "opacity-65" : ""
                 }`}
               >
                 {isEditing ? (
@@ -155,7 +155,7 @@ export function QuestionsTab({
                       <button
                         type="button"
                         onClick={() => setEditingId(null)}
-                        className="rounded-md border border-[var(--accent)] bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[var(--accent-hover)]"
+                        className="btn-primary rounded-lg px-3.5 py-1.5 text-xs font-medium"
                       >
                         Done editing
                       </button>

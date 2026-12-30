@@ -37,7 +37,7 @@ export function ClearDataDialog({
         e.preventDefault();
         onCancel();
       }}
-      className="m-auto w-[min(92dvw,26rem)] rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-6 text-[var(--ink-primary)] shadow-xl"
+      className="card-surface m-auto w-[min(92dvw,26rem)] rounded-2xl p-6 text-[var(--ink-primary)]"
     >
       <div className="flex items-start gap-3">
         <span className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-[var(--danger-border)] bg-[var(--danger-bg)] text-[var(--danger-ink)]">
@@ -59,14 +59,14 @@ export function ClearDataDialog({
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-sm font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]"
+          className="btn-secondary rounded-lg px-3.5 py-2 text-sm font-medium"
         >
           {messages.cancel}
         </button>
         <button
           type="button"
           onClick={onConfirm}
-          className="rounded-md border border-[var(--danger-border)] bg-[var(--danger-border)] px-3.5 py-2 text-sm font-medium text-white hover:opacity-90"
+          className="rounded-lg border border-[var(--danger-border)] bg-[var(--danger-border)] px-3.5 py-2 text-sm font-medium text-white hover:opacity-90"
         >
           {messages.clearData}
         </button>

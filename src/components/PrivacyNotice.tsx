@@ -1,6 +1,6 @@
 "use client";
 
-import { ShieldAlert } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { useLanguage } from "./LanguageProvider";
 
 interface PrivacyNoticeProps {
@@ -14,16 +14,18 @@ export function PrivacyNotice({ compact = false, id }: PrivacyNoticeProps) {
     <div
       id={id}
       role="note"
-      className={`flex items-start gap-2.5 rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] text-[var(--ink-secondary)] ${
-        compact ? "px-3 py-2 text-xs" : "px-4 py-3 text-sm"
+      className={`flex items-start gap-2 text-[var(--ink-muted)] ${
+        compact
+          ? "text-xs"
+          : "rounded-xl border border-[var(--border-default)] bg-[var(--bg-subtle)]/70 px-4 py-3 text-sm"
       }`}
     >
-      <ShieldAlert
+      <ShieldCheck
         aria-hidden="true"
-        className="mt-0.5 size-4 shrink-0 text-[var(--ink-primary)]"
+        className="mt-0.5 size-3.5 shrink-0 text-[var(--ink-secondary)]"
       />
       <p className="m-0 leading-relaxed">
-        <strong className="font-semibold text-[var(--ink-primary)]">
+        <strong className="font-semibold text-[var(--ink-secondary)]">
           {messages.privacyTitle}
         </strong>{" "}
         {messages.privacyBody}

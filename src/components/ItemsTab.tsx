@@ -26,6 +26,8 @@ interface ItemsTabProps {
   sources: SourceDocument[];
   conflictItemIds: Set<string>;
   activeHighlight: SourceHighlight | null;
+  statusFilter?: StatusFilter;
+  onStatusFilterChange?: (filter: StatusFilter) => void;
   onHighlight: (highlight: SourceHighlight) => void;
   onUpdateItem: (id: string, patch: Partial<BriefItem>) => void;
   onAddItem: (category: BriefCategory) => void;
@@ -39,12 +41,16 @@ export function ItemsTab({
   sources,
   conflictItemIds,
   activeHighlight,
+  statusFilter: controlledFilter,
+  onStatusFilterChange,
   onHighlight,
   onUpdateItem,
   onAddItem,
   onDeleteItem,
 }: ItemsTabProps) {
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [internalFilter, setInternalFilter] = useState<StatusFilter>("all");
+  const statusFilter = controlledFilter ?? internalFilter;
+  const setStatusFilter = onStatusFilterChange ?? setInternalFilter;
   const [editingId, setEditingId] = useState<string | null>(null);
 
   const counts = {
@@ -107,10 +113,10 @@ export function ItemsTab({
               type="button"
               aria-pressed={active}
               onClick={() => setStatusFilter(filter.id)}
-              className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+              className={`rounded-full border px-3 py-1 text-xs font-medium ${
                 active
-                  ? "border-[var(--accent)] bg-[var(--accent)] text-white"
-                  : "border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]"
+                  ? "btn-primary border-transparent"
+                  : "border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
               }`}
             >
               {filter.label} ({counts[filter.id]})
@@ -149,7 +155,7 @@ export function ItemsTab({
                     onAddItem(category);
                     setStatusFilter("all");
                   }}
-                  className="inline-flex items-center gap-1 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]"
+                  className="btn-secondary inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium"
                 >
                   <Plus aria-hidden="true" className="size-3.5" />
                   <span>Add item</span>
@@ -193,7 +199,7 @@ export function ItemsTab({
                     return (
                       <li
                         key={item.id}
-                        className={`rounded-lg border ${borderClass} bg-[var(--bg-surface)] p-3.5`}
+                        className={`card-interactive rounded-xl border ${borderClass} p-4`}
                       >
                         {isEditing ? (
                           <ItemEditor
@@ -509,7 +515,7 @@ function ItemEditor({
         <button
           type="button"
           onClick={onDone}
-          className="rounded-md border border-[var(--accent)] bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[var(--accent-hover)]"
+          className="btn-primary rounded-lg px-3.5 py-1.5 text-xs font-medium"
         >
           Done editing
         </button>
