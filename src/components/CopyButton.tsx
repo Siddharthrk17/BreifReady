@@ -88,7 +88,7 @@ export function CopyButton({ getText, label, className = "" }: CopyButtonProps) 
         onClick={handleCopy}
         data-copied={state === "copied" ? "" : undefined}
         data-failed={state === "failed" ? "" : undefined}
-        className={`copy-button inline-flex items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-sm font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--bg-subtle)] ${className}`}
+        className={`copy-button btn-secondary inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium ${className}`}
       >
         {state === "copied" ? (
           <Check aria-hidden="true" className="size-4 text-[var(--confirmed-border)]" />

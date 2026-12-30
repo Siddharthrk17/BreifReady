@@ -107,7 +107,7 @@ export function ConflictsTab({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] px-4 py-3 text-xs text-[var(--ink-secondary)]">
+      <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-subtle)]/75 px-4 py-3 text-xs text-[var(--ink-secondary)]">
         <strong className="text-[var(--ink-primary)]">
           {openCount} open conflict{openCount === 1 ? "" : "s"}
         </strong>{" "}
@@ -127,10 +127,10 @@ export function ConflictsTab({
             return (
               <li
                 key={conflict.id}
-                className={`rounded-xl border p-4 ${
+                className={`card-surface rounded-2xl p-4 sm:p-5 ${
                   isOpen
-                    ? "border-2 border-solid border-[var(--danger-border)] bg-[var(--bg-surface)]"
-                    : "border-solid border-[var(--border-default)] bg-[var(--bg-surface)] opacity-85"
+                    ? "!border-[var(--danger-border)]/75"
+                    : "opacity-80"
                 }`}
               >
                 <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
@@ -197,7 +197,7 @@ export function ConflictsTab({
                     <button
                       type="button"
                       onClick={() => onResolve(conflict.id, "a")}
-                      className="rounded-md border border-[var(--accent)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft)]"
+                      className="btn-secondary rounded-lg px-3 py-1.5 text-xs font-medium"
                     >
                       Use Quote A
                       {conflict.quoteA.quoteVerification.status === "failed"
@@ -207,7 +207,7 @@ export function ConflictsTab({
                     <button
                       type="button"
                       onClick={() => onResolve(conflict.id, "b")}
-                      className="rounded-md border border-[var(--accent)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft)]"
+                      className="btn-secondary rounded-lg px-3 py-1.5 text-xs font-medium"
                     >
                       Use Quote B
                       {conflict.quoteB.quoteVerification.status === "failed"

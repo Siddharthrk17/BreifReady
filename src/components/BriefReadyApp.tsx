@@ -92,6 +92,9 @@ export function BriefReadyApp() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analyzeError, setAnalyzeError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<ActiveTab>("items");
+  const [itemStatusFilter, setItemStatusFilter] = useState<
+    "all" | "confirmed" | "unclear" | "missing" | "unverified" | "conflicts"
+  >("all");
   const [activeSourceId, setActiveSourceId] = useState("request");
   const [activeHighlight, setActiveHighlight] =
     useState<SourceHighlight | null>(null);
@@ -667,13 +670,29 @@ export function BriefReadyApp() {
   const openConflictCount = session
     ? session.contradictions.filter((c) => c.status === "open").length
     : 0;
+  const confirmedCount = session
+    ? session.items.filter((i) => i.status === "confirmed").length
+    : 0;
+  const unclearCount = session
+    ? session.items.filter((i) => i.status === "unclear").length
+    : 0;
+  const missingCount = session
+    ? session.items.filter((i) => i.status === "missing").length
+    : 0;
+  const totalItemCount = session ? session.items.length : 0;
+  const confirmedPct = totalItemCount
+    ? Math.round((confirmedCount / totalItemCount) * 100)
+    : 0;
+  const unclearPct = totalItemCount
+    ? Math.round((unclearCount / totalItemCount) * 100)
+    : 0;
   const nextReplyNumber = session
     ? session.sources.filter((s) => s.kind === "reply").length + 1
     : 1;
 
   return (
-    <div className="flex min-h-[100dvh] flex-col">
-      <header className="sticky top-0 z-30 border-b border-[var(--border-default)] bg-[var(--bg-surface)]/95 backdrop-blur-xs">
+    <div className="flex min-h-[100dvh] flex-col bg-[var(--bg-canvas)]">
+      <header className="sticky top-0 z-30 border-b border-[var(--border-default)] bg-[var(--bg-elevated)] backdrop-blur-md">
         <div className="mx-auto flex max-w-[90rem] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-2.5">
             <svg
@@ -682,30 +701,36 @@ export function BriefReadyApp() {
               className="size-7 shrink-0"
               fill="none"
             >
+              <defs>
+                <linearGradient id="br-logo-grad" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#111827" />
+                  <stop offset="100%" stopColor="#3730A3" />
+                </linearGradient>
+              </defs>
               <rect
                 x="1"
                 y="1"
                 width="26"
                 height="26"
-                rx="6"
-                fill="var(--accent)"
+                rx="7"
+                fill="url(#br-logo-grad)"
               />
               <path
                 d="M8 9h12M8 14h8M8 19h5"
                 stroke="#fff"
-                strokeWidth="2.2"
+                strokeWidth="2.1"
                 strokeLinecap="round"
               />
               <path
                 d="M17 18.5l2 2 4-4"
-                stroke="#A7F3D0"
-                strokeWidth="2.2"
+                stroke="#C7D2FE"
+                strokeWidth="2.1"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
             </svg>
-            <div className="flex items-baseline gap-2">
-              <span className="text-base font-bold tracking-tight text-[var(--ink-primary)]">
+            <div className="flex items-baseline gap-2.5">
+              <span className="text-[0.9375rem] font-semibold tracking-[-0.02em] text-[var(--ink-primary)]">
                 BriefReady
               </span>
               <span className="hidden text-xs text-[var(--ink-muted)] sm:inline">
@@ -724,7 +749,7 @@ export function BriefReadyApp() {
                     setReplyError(null);
                     setReplyModalOpen(true);
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-[var(--accent)] bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[var(--accent-hover)]"
+                  className="btn-primary inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium"
                 >
                   <MessageSquarePlus aria-hidden="true" className="size-3.5" />
                   <span>{messages.pasteClientReply}</span>
@@ -732,7 +757,7 @@ export function BriefReadyApp() {
                 <button
                   type="button"
                   onClick={() => setClearDialogOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]"
+                  className="btn-secondary inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium"
                 >
                   <RotateCcw aria-hidden="true" className="size-3.5" />
                   <span>{messages.newRequest}</span>
@@ -742,7 +767,7 @@ export function BriefReadyApp() {
             <button
               type="button"
               onClick={() => setClearDialogOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--danger-ink)] hover:border-[var(--danger-border)] hover:bg-[var(--danger-bg)]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-transparent bg-transparent px-2.5 py-1.5 text-xs font-medium text-[var(--ink-muted)] hover:border-[var(--danger-border)]/35 hover:bg-[var(--danger-bg)] hover:text-[var(--danger-ink)]"
             >
               <Trash2 aria-hidden="true" className="size-3.5" />
               <span>{messages.clearData}</span>
@@ -752,7 +777,7 @@ export function BriefReadyApp() {
         {translationError && (
           <div
             role="status"
-            className="border-t border-[var(--unclear-border)] bg-[var(--unclear-bg)] px-4 py-1.5 text-center text-xs text-[var(--unclear-ink)]"
+            className="border-t border-[var(--unclear-border)]/40 bg-[var(--unclear-bg)] px-4 py-1.5 text-center text-xs text-[var(--unclear-ink)]"
           >
             {translationError}
           </div>
@@ -761,7 +786,7 @@ export function BriefReadyApp() {
 
       <main id="main-content" tabIndex={-1} className="flex-1">
         {!hydrated ? (
-          <div className="mx-auto max-w-4xl px-4 py-12 text-sm text-[var(--ink-muted)]">
+          <div className="mx-auto max-w-4xl px-4 py-16 text-center text-sm text-[var(--ink-muted)]">
             Loading workspace…
           </div>
         ) : !session ? (
@@ -775,57 +800,112 @@ export function BriefReadyApp() {
             }
           />
         ) : (
-          <div className="mx-auto flex w-full max-w-[90rem] flex-col gap-4 px-4 py-5 sm:px-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h1 className="m-0 text-xl font-semibold text-[var(--ink-primary)]">
-                  Project brief review
-                </h1>
-                <p className="m-0 text-xs text-[var(--ink-muted)]">
-                  Model: {session.modelUsed} ·{" "}
-                  {session.items.filter((i) => i.status === "confirmed").length}{" "}
-                  confirmed,{" "}
-                  {session.items.filter((i) => i.status === "unclear").length}{" "}
-                  unclear,{" "}
-                  {session.items.filter((i) => i.status === "missing").length}{" "}
-                  missing
-                  {unverifiedCount > 0
-                    ? ` · ${unverifiedCount} unverified quote${unverifiedCount === 1 ? "" : "s"}`
-                    : ""}
-                  {openConflictCount > 0
-                    ? ` · ${openConflictCount} conflict${openConflictCount === 1 ? "" : "s"}`
-                    : ""}
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                {openConflictCount > 0 && (
+          <div className="workspace-aura mx-auto flex w-full max-w-[90rem] flex-col gap-5 px-4 py-6 sm:px-6">
+            <div className="card-surface flex flex-col gap-3.5 rounded-2xl p-4 sm:p-5">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h1 className="m-0 text-xl font-semibold tracking-[-0.02em] text-[var(--ink-primary)]">
+                    Project brief review
+                  </h1>
+                  <p className="mt-0.5 mb-0 text-xs text-[var(--ink-muted)]">
+                    Model: {session.modelUsed} · {totalItemCount} extracted item
+                    {totalItemCount === 1 ? "" : "s"} ·{" "}
+                    <span className="font-medium text-[var(--ink-secondary)]">
+                      {confirmedPct}% confirmed
+                    </span>
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5">
                   <button
                     type="button"
-                    onClick={() => setActiveTab("conflicts")}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-double border-[var(--danger-border)] bg-[var(--danger-bg)] px-3 py-1 text-xs font-semibold text-[var(--danger-ink)] hover:opacity-90"
+                    onClick={() => {
+                      setItemStatusFilter("confirmed");
+                      setActiveTab("items");
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[var(--confirmed-border)]/45 bg-[var(--confirmed-bg)] px-2.5 py-1 text-xs font-medium text-[var(--confirmed-ink)] hover:border-[var(--confirmed-border)]"
                   >
-                    <GitCompareArrows aria-hidden="true" className="size-3.5" />
-                    <span>
-                      {openConflictCount} open conflict
-                      {openConflictCount === 1 ? "" : "s"}
-                    </span>
+                    <span className="size-1.5 rounded-full bg-[var(--confirmed-border)]" aria-hidden="true" />
+                    <span className="tabular-nums">{confirmedCount} confirmed</span>
                   </button>
-                )}
-                {unverifiedCount > 0 && (
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-[var(--danger-border)] bg-[var(--danger-bg)] px-3 py-1 text-xs font-semibold text-[var(--danger-ink)]">
-                    <AlertTriangle aria-hidden="true" className="size-3.5" />
-                    <span>
-                      {unverifiedCount} unverified quote
-                      {unverifiedCount === 1 ? "" : "s"} downgraded
-                    </span>
-                  </span>
-                )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setItemStatusFilter("unclear");
+                      setActiveTab("items");
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-[var(--unclear-border)]/65 bg-[var(--unclear-bg)] px-2.5 py-1 text-xs font-medium text-[var(--unclear-ink)] hover:border-[var(--unclear-border)]"
+                  >
+                    <span className="size-1.5 rounded-full bg-[var(--unclear-border)]" aria-hidden="true" />
+                    <span className="tabular-nums">{unclearCount} unclear</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setItemStatusFilter("missing");
+                      setActiveTab("items");
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-dotted border-[var(--missing-border)]/75 bg-[var(--missing-bg)] px-2.5 py-1 text-xs font-medium text-[var(--missing-ink)] hover:border-[var(--missing-border)]"
+                  >
+                    <span className="size-1.5 rounded-full bg-[var(--missing-border)]" aria-hidden="true" />
+                    <span className="tabular-nums">{missingCount} missing</span>
+                  </button>
+                  {openConflictCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("conflicts")}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-double border-[var(--danger-border)] bg-[var(--danger-bg)] px-2.5 py-1 text-xs font-semibold text-[var(--danger-ink)] hover:opacity-90"
+                    >
+                      <GitCompareArrows aria-hidden="true" className="size-3.5" />
+                      <span className="tabular-nums">
+                        {openConflictCount} conflict
+                        {openConflictCount === 1 ? "" : "s"}
+                      </span>
+                    </button>
+                  )}
+                  {unverifiedCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setItemStatusFilter("unverified");
+                        setActiveTab("items");
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-[var(--danger-border)] bg-[var(--danger-bg)] px-2.5 py-1 text-xs font-semibold text-[var(--danger-ink)] hover:opacity-90"
+                    >
+                      <AlertTriangle aria-hidden="true" className="size-3.5" />
+                      <span className="tabular-nums">
+                        {unverifiedCount} unverified
+                      </span>
+                    </button>
+                  )}
+                </div>
               </div>
+
+              {totalItemCount > 0 && (
+                <div
+                  role="img"
+                  aria-label={`Brief completeness: ${confirmedCount} confirmed, ${unclearCount} unclear, ${missingCount} missing`}
+                  className="flex h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]"
+                >
+                  {confirmedCount > 0 && (
+                    <div
+                      className="h-full bg-[var(--confirmed-border)] transition-[width] duration-300 ease-out"
+                      style={{ width: `${confirmedPct}%` }}
+                    />
+                  )}
+                  {unclearCount > 0 && (
+                    <div
+                      className="h-full bg-[var(--unclear-border)]/75 transition-[width] duration-300 ease-out"
+                      style={{ width: `${unclearPct}%` }}
+                    />
+                  )}
+                </div>
+              )}
+
+              <PrivacyNotice compact />
             </div>
 
-            <PrivacyNotice compact />
-
-            <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(300px,38%)_minmax(0,1fr)]">
+            <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(300px,37%)_minmax(0,1fr)]">
               <SourcePane
                 sources={session.sources}
                 activeSourceId={activeSourceId}
@@ -970,13 +1050,18 @@ export function BriefReadyApp() {
                             });
                           }}
                           onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                          className={`tab-button inline-flex items-center gap-1.5 px-3.5 py-2.5 text-sm font-medium transition-colors ${
+                          className={`tab-button inline-flex items-center gap-1.5 px-3.5 py-2.5 text-sm font-medium ${
                             selected
-                              ? "text-[var(--accent)]"
-                              : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                              ? "text-[var(--ink-primary)]"
+                              : "text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
                           }`}
                         >
-                          <Icon aria-hidden="true" className="size-4 shrink-0" />
+                          <Icon
+                            aria-hidden="true"
+                            className={`size-4 shrink-0 ${
+                              selected ? "text-[var(--accent-indigo)]" : ""
+                            }`}
+                          />
                           <span>
                             {tab.id === "items"
                               ? messages.tabItems
@@ -1012,11 +1097,13 @@ export function BriefReadyApp() {
                     hidden={activeTab !== "items"}
                   >
                     <div className="pt-4">
-                      <ItemsTab
+                        <ItemsTab
                         items={session.items}
                         sources={session.sources}
                         conflictItemIds={conflictItemIds}
                         activeHighlight={activeHighlight}
+                        statusFilter={itemStatusFilter}
+                        onStatusFilterChange={setItemStatusFilter}
                         onHighlight={handleHighlight}
                         onUpdateItem={handleUpdateItem}
                         onAddItem={handleAddItem}

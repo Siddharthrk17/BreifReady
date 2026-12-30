@@ -66,25 +66,25 @@ export function SourcePane({
       ref={asideRef}
       id="source-pane"
       aria-label="Original source text"
-      className="flex min-w-0 flex-col rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] lg:sticky lg:top-[4.5rem] lg:max-h-[calc(100dvh-5.5rem)]"
+      className="card-surface flex min-w-0 flex-col overflow-hidden rounded-2xl lg:sticky lg:top-[4.75rem] lg:max-h-[calc(100dvh-5.75rem)]"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-default)] px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-default)] bg-[var(--bg-canvas)]/70 px-4 py-3">
         <div className="flex items-center gap-2">
-          <FileText aria-hidden="true" className="size-4 text-[var(--accent)]" />
+          <FileText aria-hidden="true" className="size-4 text-[var(--accent-indigo)]" />
           <h2 className="m-0 text-sm font-semibold text-[var(--ink-primary)]">
             {messages.sourceText}
           </h2>
-          <span className="text-xs text-[var(--ink-muted)]">
-            ({sources.length})
+          <span className="rounded-full bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-[var(--ink-muted)]">
+            {sources.length}
           </span>
         </div>
         {onAddReply && (
           <button
             type="button"
             onClick={onAddReply}
-            className="inline-flex items-center gap-1 rounded-md border border-[var(--accent)] bg-[var(--accent-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--accent)] hover:opacity-90"
+            className="btn-secondary inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium"
           >
-            <MessageSquarePlus aria-hidden="true" className="size-3.5" />
+            <MessageSquarePlus aria-hidden="true" className="size-3.5 text-[var(--accent-indigo)]" />
             <span>{messages.addClientReply}</span>
           </button>
         )}
@@ -101,10 +101,10 @@ export function SourcePane({
                 type="button"
                 aria-pressed={selected}
                 onClick={() => onSelectSource(source.id)}
-                className={`flex-none rounded-md border px-2.5 py-1 text-xs font-medium ${
+                className={`flex-none rounded-lg border px-2.5 py-1 text-xs font-medium ${
                   selected
-                    ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]"
-                    : "border-transparent text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)]"
+                    ? "border-[var(--accent-indigo)]/35 bg-[var(--accent-soft)] text-[var(--ink-primary)]"
+                    : "border-transparent text-[var(--ink-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]"
                 }`}
               >
                 {source.label}

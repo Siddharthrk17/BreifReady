@@ -69,19 +69,19 @@ export function PendingChangesPanel({
           <section
             key={batch.id}
             aria-label={`Proposed changes from ${batch.sourceLabel}`}
-            className="rounded-xl border border-solid border-[var(--accent)] bg-[var(--bg-surface)] p-4 shadow-xs"
+            className="card-surface rounded-2xl !border-[var(--accent-indigo)]/35 p-4 sm:p-5"
           >
             <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border-default)] pb-3">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <MessageSquareText
                     aria-hidden="true"
-                    className="size-4 text-[var(--accent)]"
+                    className="size-4 text-[var(--accent-indigo)]"
                   />
                   <h2 className="m-0 text-sm font-semibold text-[var(--ink-primary)]">
                     Changes from {batch.sourceLabel}
                   </h2>
-                  <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-xs font-semibold text-[var(--accent)]">
+                  <span className="rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--ink-primary)]">
                     {pendingCount === 0
                       ? "All reviewed"
                       : `${pendingCount} pending`}
@@ -97,7 +97,7 @@ export function PendingChangesPanel({
                   <button
                     type="button"
                     onClick={() => onAcceptAllSafe(batch.id)}
-                    className="inline-flex items-center gap-1 rounded-md border border-[var(--accent)] bg-[var(--accent)] px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-[var(--accent-hover)]"
+                    className="btn-primary inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium"
                   >
                     <CheckCheck aria-hidden="true" className="size-3.5" />
                     <span>

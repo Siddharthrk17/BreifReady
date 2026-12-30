@@ -47,7 +47,7 @@ export function BriefTab({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-subtle)]/75 px-4 py-3">
         <p className="m-0 text-xs leading-relaxed text-[var(--ink-secondary)]">
           Only <strong className="text-[var(--ink-primary)]">Confirmed</strong>{" "}
           items appear as facts below. Unclear and missing items read{" "}
@@ -64,7 +64,7 @@ export function BriefTab({
 
       <section
         aria-labelledby="deliverables-checklist-heading"
-        className="flex flex-col gap-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-4"
+        className="card-surface flex flex-col gap-3 rounded-2xl p-4 sm:p-5"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -82,7 +82,7 @@ export function BriefTab({
           <button
             type="button"
             onClick={onAddDeliverable}
-            className="inline-flex items-center gap-1 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]"
+            className="btn-secondary inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium"
           >
             <Plus aria-hidden="true" className="size-3.5" />
             <span>Add deliverable</span>
@@ -146,7 +146,7 @@ export function BriefTab({
           return (
             <div
               key={key}
-              className="flex flex-col gap-1.5 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-4"
+              className="card-surface flex flex-col gap-2 rounded-2xl p-4 sm:p-5"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
@@ -174,7 +174,7 @@ export function BriefTab({
                 rows={lines}
                 value={brief.sections[key]}
                 onChange={(e) => onUpdateSection(key, e.target.value)}
-                className="w-full resize-y rounded-md border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm leading-relaxed text-[var(--ink-primary)]"
+                className="input-surface w-full resize-y rounded-lg px-3.5 py-2.5 text-sm leading-relaxed"
               />
             </div>
           );

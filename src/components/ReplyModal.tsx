@@ -68,13 +68,13 @@ export function ReplyModal({
         e.preventDefault();
         if (!isSubmitting) onClose();
       }}
-      className="m-auto w-[min(94dvw,40rem)] rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 text-[var(--ink-primary)] shadow-xl sm:p-6"
+      className="card-surface m-auto w-[min(94dvw,40rem)] rounded-2xl p-5 text-[var(--ink-primary)] sm:p-6"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2">
           <MessageSquarePlus
             aria-hidden="true"
-            className="size-5 text-[var(--accent)]"
+            className="size-5 text-[var(--accent-indigo)]"
           />
           <h2 id="reply-modal-title" className="m-0 text-base font-semibold">
             Paste client reply #{nextReplyNumber}
@@ -132,7 +132,7 @@ export function ReplyModal({
           aria-invalid={displayError ? "true" : undefined}
           aria-describedby="reply-privacy-note reply-char-count"
           placeholder="Example: Thanks for the questions! Target launch is actually 22 June now, and we'll supply all copy by 10 May."
-          className="w-full resize-y rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2.5 text-sm leading-relaxed text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] disabled:opacity-60"
+          className="input-surface w-full resize-y rounded-xl px-3.5 py-3 text-sm leading-relaxed placeholder:text-[var(--ink-muted)] disabled:opacity-60"
         />
 
         {displayError && (
@@ -150,14 +150,14 @@ export function ReplyModal({
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            className="rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-sm font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] disabled:opacity-50"
+            className="btn-secondary rounded-lg px-3.5 py-2 text-sm font-medium disabled:opacity-50"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={isSubmitting}
-            className="inline-flex items-center gap-2 rounded-md border border-[var(--accent)] bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--accent-hover)] disabled:opacity-70"
+            className="btn-primary inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-70"
           >
             {isSubmitting ? (
               <>
